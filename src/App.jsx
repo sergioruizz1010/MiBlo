@@ -65,7 +65,7 @@ const configs = {
   ]},
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-') }
 const money = (cents = 0) => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format((Number(cents) || 0) / 100)
 const dateLabel = (value) => value ? new Date(value.length === 10 ? value + 'T12:00:00' : value).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : 'Sin fecha'
 const cleanError = (error) => error?.message || 'Ha ocurrido un error. Inténtalo de nuevo.'
@@ -243,7 +243,7 @@ function App() {
   const wishlist = allData.wishlist_items || []
   const events = allData.calendar_events || []
   const balance = savings.reduce((sum,x)=>sum+(x.direction === 'in' ? 1 : -1)*Number(x.amount_cents),0)
-  const monthEvents = events.filter(x=>x.starts_at && new Date(x.starts_at).getMonth() === new Date().getMonth())
+  const monthEvents = events.filter(x=>{ if (!x.starts_at) return false; const d = new Date(x.starts_at), now = new Date(); return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear() })
   const firstName = (profile?.display_name || user?.user_metadata?.display_name || user?.email?.split('@')[0] || '¡Hola!').split(' ')[0]
   const current = sections.find(s=>s.id===section)
   const greeting = new Date().getHours() < 12 ? 'Buenos días' : new Date().getHours() < 20 ? 'Buenas tardes' : 'Buenas noches'
